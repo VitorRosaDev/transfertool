@@ -25,10 +25,12 @@ export const RELEASES_PAGE_URL =
   'https://github.com/VitorRosaDev/TransferToolReleases/releases'
 
 /**
- * Enquanto o repositorio publico de releases nao existir, os cards ficam em
- * "em preparacao". Basta definir VITE_RELEASES_READY=true no build para ativar.
+ * A v1.2.0 esta publicada no repositorio publico de releases (conferido em
+ * 28/11/2026), entao os botoes vem ligados por padrao — no build e no dev.
+ * `VITE_RELEASES_READY=false` volta os cards para "em preparacao", util se uma
+ * versao nova for anunciada antes de os arquivos subirem.
  */
-const releasesReady = import.meta.env.VITE_RELEASES_READY === 'true'
+const releasesReady = import.meta.env.VITE_RELEASES_READY !== 'false'
 
 export const desktopRelease: DownloadArtifact = {
   id: 'desktop',
