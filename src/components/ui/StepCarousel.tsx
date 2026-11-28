@@ -169,7 +169,7 @@ function StepPanel({ item, index, count, progress, scrubEnabled, armed }: StepPa
           <h3 className="mt-4 text-2xl font-bold text-balance text-ink-900 sm:text-4xl">
             {item.title}
           </h3>
-          <p className="mt-4 max-w-xl text-justify text-base leading-relaxed text-ink-600 sm:text-lg">
+          <p className="mt-4 max-w-xl text-pretty text-base leading-relaxed text-ink-600 sm:text-lg">
             {item.text}
           </p>
         </motion.div>
@@ -218,6 +218,15 @@ function StepVideo({ src, device, scrub, enabled, armed }: StepVideoProps) {
     metade e apresentar pouquissimos quadros na tela. Eventos que chegam durante a
     espera nao se acumulam — so trocam o alvo.
   */
+  /** Escreve o alvo guardado no video, se nenhum seek estiver em curso. */
+  const applyTarget = () => {
+    const video = videoRef.current
+    if (!video || durationRef.current <= 0 || video.readyState < 1 || video.seeking) return
+
+    const next = targetRef.current * durationRef.current
+    if (Math.abs(video.currentTime - next) > 0.001) video.currentTime = next
+  }
+
   useMotionValueEvent(scrub, 'change', (value) => {
     if (!enabled) return
     targetRef.current = value
@@ -225,14 +234,7 @@ function StepVideo({ src, device, scrub, enabled, armed }: StepVideoProps) {
 
     frameRef.current = requestAnimationFrame(() => {
       frameRef.current = 0
-
-      const video = videoRef.current
-      if (!video || durationRef.current <= 0 || video.readyState < 1) return
-
-      const next = targetRef.current * durationRef.current
-      if (!video.seeking && Math.abs(video.currentTime - next) > 0.001) {
-        video.currentTime = next
-      }
+      applyTarget()
     })
   })
 
@@ -257,6 +259,15 @@ function StepVideo({ src, device, scrub, enabled, armed }: StepVideoProps) {
             if (enabled && durationRef.current > 0) {
               video.currentTime = targetRef.current * durationRef.current
             }
+          }}
+          /*
+            Quando a mola assenta durante um seek, nao chega mais nenhum evento:
+            sem esta escrita o video ficava parado num quadro antigo e so
+            "pulava" para o certo no proximo scroll. Ao fim de cada seek, o alvo
+            mais recente e aplicado.
+          */
+          onSeeked={() => {
+            if (enabled) applyTarget()
           }}
           className="h-full w-full object-cover"
         />
