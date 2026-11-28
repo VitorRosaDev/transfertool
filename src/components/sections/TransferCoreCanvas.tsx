@@ -17,11 +17,14 @@ interface CubePart {
 }
 
 /** Aresta do cubo. A metade posiciona cada barra e cada quina. */
-const EDGE = 2.5
+const EDGE = 2.7
 const HALF = EDGE / 2
 
-/** Raio das barras: a grossura da "chapa" do cubo vazado. */
-const THICKNESS = 0.16
+/**
+ * Raio dos tubos, perto da proporcao do icone das duas aplicacoes (la a barra
+ * tem ~19% da aresta; aqui, 0,42 para 2,7). Com raio 0,16 o cubo lia como arame.
+ */
+const THICKNESS = 0.21
 
 /** Azul institucional do logo — o unico acento cromatico da secao. */
 const CUBE_COLOR = '#3b76f6'
@@ -49,8 +52,13 @@ const SCENE_ENV_INTENSITY = 0.35
 /** Luz propria: impede que as arestas apaguem de todo contra o fundo escuro. */
 const EMISSIVE_INTENSITY = 0.12
 
-/** Quinas um pouco mais grossas que as barras: leem como juntas, nao como emendas. */
-const JOINT_RADIUS = THICKNESS * 1.18
+/**
+ * Quinas do mesmo raio dos tubos: o canto fecha redondo, como no icone.
+ * Tubo e esfera usam a mesma subdivisao fina; com poucos segmentos os dois
+ * poligonos nao coincidem e a esfera aparece como um ponto saltado na quina.
+ */
+const JOINT_RADIUS = THICKNESS
+const SEGMENTS = 48
 
 /**
  * Nucleo: a carga que atravessa o sistema — uma folha (o arquivo JSON) com
@@ -58,6 +66,8 @@ const JOINT_RADIUS = THICKNESS * 1.18
  * emissao, sem pos-processamento.
  */
 const SHEET_SIZE: Vec3 = [1.2, 1.55, 0.07]
+/** Escala da folha inteira (linhas e espacamentos juntos): coadjuvante do cubo. */
+const SHEET_SCALE = 0.82
 const SHEET_COLOR = '#dbe8fe'
 const LINE_COLOR = '#6096fa'
 const LINE_HEIGHT = 0.075
@@ -190,7 +200,7 @@ function PayloadSheet() {
   const left = -width / 2 + 0.16
 
   return (
-    <group>
+    <group scale={SHEET_SCALE}>
       <mesh>
         <boxGeometry args={SHEET_SIZE} />
         <meshPhysicalMaterial
@@ -425,14 +435,14 @@ function HollowCube({
         {EDGES.map((edge, index) => (
           <mesh key={`edge-${index}`} position={edge.position} rotation={edge.rotation}>
             {/* Cilindro: raio superior, raio inferior, altura, segmentos radiais. */}
-            <cylinderGeometry args={[THICKNESS, THICKNESS, EDGE, 24]} />
+            <cylinderGeometry args={[THICKNESS, THICKNESS, EDGE, SEGMENTS, 1, true]} />
             <CubeMaterial />
           </mesh>
         ))}
 
         {VERTICES.map((position, index) => (
           <mesh key={`vertex-${index}`} position={position}>
-            <sphereGeometry args={[JOINT_RADIUS, 24, 24]} />
+            <sphereGeometry args={[JOINT_RADIUS, SEGMENTS, SEGMENTS]} />
             <CubeMaterial />
           </mesh>
         ))}
