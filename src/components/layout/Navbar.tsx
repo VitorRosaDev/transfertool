@@ -6,7 +6,7 @@ import logoUrl from '../../assets/icon.svg'
 import { NAV_SECTIONS, type SectionChrome, type SectionTone } from '../../config/sections'
 import { useSectionTheme } from '../../lib/useSectionTheme'
 import { buttonClass } from '../ui/buttonClass'
-import { IconClose, IconDownload, IconMenu } from '../ui/icons'
+import { IconClose, IconFileCode, IconMenu } from '../ui/icons'
 import { LanguageToggle } from './LanguageToggle'
 
 /** Pele do cabecalho: solta sobre a cena do hero, vidro do tom nas outras folhas. */
@@ -28,25 +28,28 @@ type NavbarSkin = 'transparent' | 'light' | 'dark'
  */
 const SKIN_CLASS: Record<
   NavbarSkin,
-  { chrome: string; brand: string; link: string; control: string }
+  { chrome: string; brand: string; link: string; control: string; cta: 'onDark' | 'secondary' }
 > = {
   transparent: {
     chrome: 'border-transparent bg-transparent backdrop-blur-0',
     brand: 'text-white',
     link: 'text-white/80',
     control: 'border-white/25 text-white hover:bg-white/10',
+    cta: 'onDark',
   },
   light: {
     chrome: 'border-ink-200/70 bg-white/85 backdrop-blur-xl',
     brand: 'text-ink-900',
     link: 'text-ink-600',
     control: 'border-ink-200 text-ink-700 hover:bg-ink-100',
+    cta: 'secondary',
   },
   dark: {
     chrome: 'border-white/10 bg-void-900/95 backdrop-blur-xl',
     brand: 'text-white',
     link: 'text-white/80',
     control: 'border-white/25 text-white hover:bg-white/10',
+    cta: 'onDark',
   },
 }
 
@@ -148,14 +151,19 @@ export function Navbar() {
         </ul>
 
         <div className="ml-auto flex items-center gap-2.5">
+          {/*
+            O botao do cabecalho leva a pesquisa, e nao ao download: a pagina
+            divulga uma ideia. Botao de borda (e nao azul solido) para nao
+            disputar atencao com o conteudo; a variante acompanha a pele.
+          */}
           <a
-            href="#downloads"
-            className={buttonClass('primary', 'md', 'max-lg:w-11 max-lg:px-0')}
+            href="#research"
+            className={buttonClass(skin.cta, 'md', 'max-lg:w-11 max-lg:px-0')}
             onClick={() => setMenuOpen(false)}
             title={t('nav.cta')}
           >
             <span className="sr-only lg:not-sr-only">{t('nav.cta')}</span>
-            <IconDownload className="h-5 w-5" strokeWidth={2.5} />
+            <IconFileCode className="h-5 w-5" />
           </a>
 
           <button
@@ -196,8 +204,8 @@ export function Navbar() {
               ))}
               <li className="pt-1 sm:hidden">
                 <a
-                  href="#downloads"
-                  className={buttonClass('primary', 'md', 'w-full')}
+                  href="#research"
+                  className={buttonClass('secondary', 'md', 'w-full')}
                   onClick={() => setMenuOpen(false)}
                 >
                   {t('nav.cta')}

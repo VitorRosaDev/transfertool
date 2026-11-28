@@ -1,7 +1,7 @@
 {
   "meta": {
-    "title": "TransferTool — From collection at the warehouse to automation in the ERP",
-    "description": "TransferTool eliminates manual typing in the ERP: offline-first collection in a mobile app and desktop RPA automation for warehouse transfers. Download both applications."
+    "title": "TransferTool — automating a legacy system without changing it",
+    "description": "Research project: an offline-first app and an RPA robot that enter the transfers of the Alvorada (Brazil) education warehouse into Atende.net, without changing the system."
   },
   "common": {
     "brand": "TransferTool",
@@ -18,21 +18,21 @@
   },
   "nav": {
     "ariaLabel": "Main navigation",
-    "overview": "Overview",
+    "overview": "The idea",
     "howItWorks": "How it works",
-    "downloads": "Downloads",
+    "downloads": "Code",
     "privacy": "Privacy",
-    "faq": "FAQ",
-    "cta": "Download now"
+    "faq": "Questions",
+    "cta": "The research"
   },
   "hero": {
-    "badge": "Process automation · Offline-first",
-    "titleLine1": "From the collection at the warehouse",
-    "titleLine2": "to the transfer recorded in the system.",
-    "subtitle": "TransferTool combines a mobile app that works offline during cargo verification with a robot that automatically enters the record into the management system.",
-    "ctaPrimary": "Download the applications",
+    "badge": "Research project · Unisinos · 2026",
+    "titleLine1": "The legacy system stays.",
+    "titleLine2": "The retyping doesn’t.",
+    "subtitle": "An app that works offline records the load while it is being checked, and a robot enters the transfer into Atende.net through the same screen a clerk would use. The city’s system does not change at all.",
+    "ctaPrimary": "Understand the idea",
     "ctaSecondary": "See how it works",
-    "offlineNote": "Works without internet · Data stays on the device",
+    "contextNote": "Case study · Education warehouse · Alvorada, Brazil",
     "motion": {
       "enable": "Enable motion"
     },
@@ -44,89 +44,89 @@
   "overview": {
     "eyebrow": "The problem",
     "title": "The bottleneck is not the stock. It is the typing.",
-    "paragraph1": "In the central warehouse, physical counting happens on the floor and the record happens in the system. Between those two worlds, the operator becomes a manual transcriber: re-reading paper lists and retyping hundreds of lines into the ERP.",
-    "paragraph2": "That latency between what was delivered and what was recorded costs time, wears down the routine and opens room for typing mistakes in quantity, batch and destination — exactly the data that supports public accountability for school logistics.",
-    "solutionEyebrow": "The answer",
-    "solutionTitle": "Two applications, one contract.",
-    "solutionText": "TransferTool cuts typing at the root. The mobile app hands over the finished load in a transfer file in JSON format. The desktop robot walks the very same routine an operator would — only deterministically, with batch and expiry checked item by item.",
+    "paragraph1": "At the central warehouse of the Alvorada (Brazil) Education Department, the monthly supply lists arrived on paper, were checked on the warehouse floor and, only after the deliveries, transcribed item by item into Atende.net.",
+    "paragraph2": "In the meantime the system balance lagged behind the physical stock, and the transcription competed for time with everything else in the warehouse, exposed to omissions and wrong destinations. The data had already been checked once. The work was writing it again.",
+    "solutionEyebrow": "The idea",
+    "solutionTitle": "Structure the data at the source. Let the robot type.",
+    "solutionText": "Atende.net offers no programming interface, and replacing it is not on the table. So TransferTool links two applications through a simple contract: the phone produces a JSON file with the checked load, and the desktop robot enters it into the system through its own interface, as a person would. Neither side knows the other.",
     "products": {
       "mobile": {
         "tag": "Android · Offline-first",
         "title": "TransferTool Mobile",
-        "text": "A smart collector for the central warehouse. It builds loads of school provisions and consumable materials on a local SQLite database, with catalog, history and business rules that block edits at the wrong time.",
+        "text": "A collector for the warehouse. It builds supply loads by route, origin and destination, on a local SQLite database, with a catalog tied to each depot and state rules that block edits after consolidation.",
         "bullets": {
-          "one": "Catalog and load history entirely on the device",
-          "two": "Lifecycle Draft → Consolidated → Exported",
-          "three": "Validated JSON payload export"
+          "one": "Route → Origin → Destination flow, destination limited to valid codes",
+          "two": "Draft → Consolidated → Exported lifecycle, with reopening for corrections",
+          "three": "One JSON file per route, with fractional items already converted"
         }
       },
       "desktop": {
         "tag": "Windows · RPA automation",
         "title": "TransferTool RPA",
-        "text": "A C#/.NET 8 WPF robot that talks to the ERP through the browser's own debugging interface (CDP). It imports payloads by drag and drop and runs the transfer routine screen by screen.",
+        "text": "An agent in C#/.NET 8 with WPF and Playwright. It attaches to the session the operator opened in the browser (CDP), imports files by drag and drop and fills in each transfer in Atende.net.",
         "bullets": {
-          "one": "Load queue grouped by source warehouse",
-          "two": "Batch aggregation by expiry and quantity",
-          "three": "Real-time log with a result per item"
+          "one": "Tree queue: Route → Origin → loads",
+          "two": "Nearest expiry batch first, splitting quantities across batches",
+          "three": "Every load flagged by color: done, partial or with an item not found"
         }
       }
     },
     "benefits": {
-      "resilient": {
-        "title": "No connectivity, no stalls",
-        "text": "SQLite with referential integrity and WAL mode: the yard may have no signal and collection keeps going."
+      "offline": {
+        "title": "Collection that does not need a network",
+        "text": "SQLite with referential integrity and WAL mode. The warehouse and the schools may have no signal; the checking goes on."
       },
-      "typed": {
-        "title": "Strongly typed contracts",
-        "text": "The load JSON is deserialized, validated and sanitized before any interaction with the ERP."
+      "destination": {
+        "title": "Destination only among valid codes",
+        "text": "Atende.net still keeps old school records. In the app, the destination is picked from a list restricted to the correct codes, not typed."
       },
       "batches": {
-        "title": "Batches in the right order",
-        "text": "The robot queries each code, aggregates available batches and picks the nearest expiry, completing quantities across batches when needed."
+        "title": "Nearest expiry first",
+        "text": "The robot looks up each product’s batches and starts with the nearest expiry date, a choice that used to be made by hand during picking."
       },
-      "auditable": {
-        "title": "Traceable by design",
-        "text": "Every status transition is written to an audit log with previous state, new state, user and reason."
+      "audit": {
+        "title": "Every state change recorded",
+        "text": "Consolidating, exporting or reopening a load writes a local record with previous state, new state, date and reason."
       }
     }
   },
   "howItWorks": {
     "eyebrow": "How it works",
-    "title": "Five steps, from the yard to the ERP.",
-    "subtitle": "The load is born on the phone, signed right there in the yard and ends up posted in the system without a single typed item.",
+    "title": "Five steps, from the warehouse floor to the system.",
+    "subtitle": "The load is born on the phone during the check and ends up entered into Atende.net by the robot. The clerk checks once and follows the result.",
     "steps": {
       "montar": {
         "label": "Step 1",
         "title": "Build the load",
-        "text": "The collector creates a new load in the app, picks source and destination, and adds the items counted in the yard. Everything is written locally, with no network dependency."
+        "text": "While checking, the operator picks the route, the origin depot and the destination school, from a list limited to valid codes, and adds items by code or by the first letters of the name. Everything is saved on the device, with no network."
       },
       "fechar": {
         "label": "Step 2",
-        "title": "Close and sign",
-        "text": "Once counting is complete the load is consolidated with a physical signature. State rules block item changes after that point."
+        "title": "Consolidate the load",
+        "text": "Once the check is done, the load is consolidated and stops accepting edits. If an error shows up before dispatch, it can be reopened for correction, and the reopening is recorded."
       },
       "exportar": {
         "label": "Step 3",
-        "title": "Export the payload",
-        "text": "The load becomes a JSON file with source, destination and items. That file travels from the phone to the warehouse workstation by whatever means is available."
+        "title": "Export by route",
+        "text": "Loads become one JSON file per route, with origin, destination and items identified by code, never by description. The file goes from the phone to the warehouse computer by whatever means is at hand."
       },
       "importar": {
         "label": "Step 4",
         "title": "Import into the robot",
-        "text": "On the desktop the operator drops the file into TransferTool RPA. Loads join a queue grouped by source warehouse, with immediate content validation."
+        "text": "On the computer, the operator drags the files into TransferTool RPA. Loads enter a tree queue, by route and origin, and are validated before any contact with the system."
       },
       "automatizar": {
         "label": "Step 5",
-        "title": "Automate in the ERP",
-        "text": "With the session already open, the robot takes over: it opens the transfer entry screen, fills in the warehouses, picks the batch by expiry and quantity, adds each item and confirms the document."
+        "title": "Enter into Atende.net",
+        "text": "In the session opened by the operator, the robot fills in the transfer, picks the batch by expiry, adds each item and confirms. Each load ends flagged green, amber (partial quantity) or red (item not found)."
       }
     },
-    "humanNote": "Logging into the ERP remains a human task. The robot takes over from the transfer entry screen and never stores credentials."
+    "humanNote": "Logging into Atende.net is still done by a person. The robot works in that session and never stores credentials."
   },
   "downloads": {
-    "eyebrow": "Downloads",
-    "title": "Bring TransferTool to your warehouse.",
-    "subtitle": "Both applications are free and distributed through the project's release repository on GitHub. The mobile app is the starting point; the robot is the next step.",
+    "eyebrow": "Code and versions",
+    "title": "Built for one warehouse. Open for study.",
+    "subtitle": "The 1.2.0 binaries are in the public releases repository. The app ships with the depots and schools of Alvorada, and the robot follows the Atende.net screens: using it elsewhere means adapting both.",
     "versionLabel": "Version {{version}}",
     "platform": "Platform",
     "fileLabel": "File",
@@ -136,28 +136,28 @@
     "comingSoonHint": "The button unlocks as soon as the artifact is published to the release repository.",
     "allReleases": "See all releases on GitHub",
     "scanQr": "Point an Android camera at the code to open the download right on the phone.",
-    "integrity": "Binaries are published as signed GitHub releases — the same versioned channel used by the source code.",
+    "integrity": "Versions are published in the GitHub releases repository. The Windows installer has no code signature, so the system may show the warning for apps downloaded from the internet.",
     "desktop": {
       "name": "TransferTool RPA",
       "platformValue": "Windows 10/11 (x64)",
       "requirementsTitle": "Before installing",
-      "requirement1": "Windows 10 or 11 64-bit, with the same browser you already use to reach the ERP.",
+      "requirement1": "Windows 10 or 11 64-bit, with Chrome or Edge, the browser used to access Atende.net.",
       "requirement2": "Permission to run the installer; Windows may show the standard warning for files downloaded from the internet.",
-      "requirement3": "Your session opened in the ERP portal. The robot never stores a login or password."
+      "requirement3": "An Atende.net session opened by the operator. The robot never stores a login or password."
     },
     "mobile": {
       "name": "TransferTool Mobile",
       "platformValue": "Android 8.0 or later",
       "requirementsTitle": "Before installing",
       "requirement1": "Allow installation from trusted sources in your Android settings.",
-      "requirement2": "The APK is signed and distributed from the project's official repository.",
+      "requirement2": "The APK is distributed through the project’s releases repository, outside the Play Store.",
       "requirement3": "Enough free space for the local load database to grow along with the history."
     }
   },
   "privacy": {
     "eyebrow": "Privacy",
-    "title": "Municipal data does not travel around.",
-    "subtitle": "TransferTool is local by architecture, not by configuration. There is no intermediary server, no cloud account and no third-party sync.",
+    "title": "Municipal data does not leave the warehouse.",
+    "subtitle": "TransferTool is local by architectural decision, not by configuration. There is no intermediary server, cloud account or third-party sync.",
     "badges": {
       "local": {
         "title": "Local processing",
@@ -177,58 +177,75 @@
       },
       "session": {
         "title": "ERP session preserved",
-        "text": "The robot uses the session the operator already opened in the browser; credentials are never stored."
+        "text": "The robot uses the session the operator already opened in the browser. Credentials are never stored."
       },
       "audit": {
         "title": "Audit trail",
-        "text": "Load state transitions are recorded locally for later review."
+        "text": "Load state changes are recorded on the device for later review."
       }
     },
-    "pageNote": "This page is a showcase. It only uses Google Analytics when you allow it, and you can change that choice at any time from the footer."
+    "pageNote": "This is an outreach page. It only uses Google Analytics when you allow it, and you can change that choice at any time from the footer."
   },
   "faq": {
-    "eyebrow": "Frequently asked questions",
-    "title": "What to know before downloading.",
+    "eyebrow": "Questions",
+    "title": "Questions about the idea.",
     "items": {
       "offline": {
         "question": "Does the mobile app need internet to work?",
-        "answer": "No. Collection was built offline-first: catalog, loads and history live in SQLite on the device itself. The internet only helps move the JSON file to the warehouse workstation — and even that can be done over a cable, a USB drive or local sharing."
+        "answer": "No. Collection was built offline-first: catalog, loads and history live in SQLite on the device itself. The network only helps move the JSON file to the warehouse computer, and even that can be done over a cable or local sharing."
       },
       "erp": {
-        "question": "Does TransferTool replace the ERP?",
-        "answer": "No. The ERP remains the official source of truth. TransferTool simply performs the same entry routine an operator would, with less typing and fewer mistakes, leaving the load lifecycle inside the destination system."
+        "question": "Does TransferTool replace the city’s system?",
+        "answer": "No. Atende.net remains the official record. The tool performs the entry a clerk would, through the same interface, and the system is not changed. That has a cost: the system’s limits are still there. Old school records, for instance, still exist; the app only prevents them from being chosen."
       },
       "compatibility": {
-        "question": "Does it work with ERPs other than Atende.Net?",
-        "answer": "The current version automates the Atende.Net portal (IPM Sistemas), the scenario its selectors and flow were mapped against. Because the automation layer is isolated in a dedicated flow class, adapting to another system means replacing that layer without touching the rest of the application."
+        "question": "Does it work in another warehouse or with another system?",
+        "answer": "Not without adaptation. The robot was mapped to the Atende.net screens, and the app ships with the depots and schools of Alvorada. What carries over is the idea: structure the data during the check and leave the entry to an interface robot. Even here, a change in the Atende.net page may require revising the robot’s selectors."
+      },
+      "operator": {
+        "question": "Who operates the tool today?",
+        "answer": "One person: the author, who built the tool and uses it at the warehouse. That dependence is the project’s main risk. The path pointed out by the study is to train other clerks and formalize the operating procedure."
       },
       "security": {
-        "question": "Is automating inside the ERP safe?",
-        "answer": "The robot uses the browser's own debugging interface, in the session the operator opened manually. It never stores a login, password or token, and it prefers to stop rather than force an operation: items without an available batch are reported in red and stock shortages show up in amber."
+        "question": "Is automating inside the system safe?",
+        "answer": "The robot works in the session the operator opened in the browser and never stores a login, password or token. When something unexpected happens, it records instead of forcing: an item not found is flagged red and a partial quantity amber. Critical clicks are retried up to three times before the run stops with a diagnostic."
       },
       "requirements": {
         "question": "What are the requirements for each application?",
-        "answer": "Desktop: Windows 10 or 11 64-bit with the browser used by the ERP installed. Mobile: Android 8.0 or later and permission to install apps from trusted sources. There is no server dependency, central database or extra license."
+        "answer": "Desktop: Windows 10 or 11 64-bit, with Chrome or Edge. Mobile: Android 8.0 or later and permission to install apps outside the Play Store. There is no server, central database or extra license."
       },
       "data": {
         "question": "Does any municipal data leave the local network?",
-        "answer": "None. There is no intermediary server and no sync with third-party services at any step of the flow. The official history stays in the ERP and the collection history stays on the device."
+        "answer": "No. There is no intermediary server and no sync with third-party services at any step. The official history stays in Atende.net, and the collection history stays on the device."
       },
       "updates": {
-        "question": "How do I get updates?",
-        "answer": "Every version is published as a signed release in the project repository. Just come back to this page and download the new installer or APK whenever a version is announced."
+        "question": "How can I follow new versions?",
+        "answer": "Every version is published in the public releases repository, with notes on what changed. This page always points to the latest one."
       }
     }
   },
   "research": {
-    "eyebrow": "Academic research",
-    "title": "TransferTool was born from scientific research.",
-    "body1": "This ecosystem represents the practical component of the academic case study titled \"Automation of Logistics Processes in the Public Sector — an integrated architecture for robotic process automation in management systems.\" The study addresses a real-world bottleneck: at the central warehouse of the Alvorada (RS) municipal network, an operator manually transcribes lists—previously verified in the warehouse—into the Atende.net ERP system.",
-    "body2": "The proposed architecture combines offline-first collection on the phone with desktop RPA automation to eliminate that retyping — without replacing the legacy system. The full article will be made available here once the research is completed.",
-    "paperLabel": "Scientific article",
-    "paperTitle": "Automation of Logistics Processes in the Public Sector",
-    "ctaLabel": "Article in preparation",
-    "comingSoonHint": "The file will be published in this section as soon as the article is completed and defended."
+    "eyebrow": "The research",
+    "title": "The tool is the practical side of a case study.",
+    "body1": "TransferTool was born from the final project of the Systems Analysis and Development program at Unisinos. The study compared the manual recording of transfers from the nutrition depot with the recording done by the tool, using the system’s own reports, the robot’s execution logs and an interview with the warehouse management.",
+    "body2": "It is a single case, with stated limits: one supply cycle evaluated and an author who also built and operated the tool. The results are in the article, which will be published here after evaluation.",
+    "questionLabel": "Research question",
+    "question": "How does TransferTool compare with the manual process regarding recording time and data integrity in the warehouse transfers?",
+    "paperLabel": "Article · Final Project II",
+    "paperTitle": "Automation of logistics processes in the public sector",
+    "paperSubtitle": "A mobile data collection and robotic process automation solution for integrated management systems",
+    "details": {
+      "course": "Program",
+      "courseValue": "Systems Analysis and Development · Unisinos",
+      "advisor": "Advisor",
+      "advisorValue": "Prof. Tatiane Coreixas de Moraes, MSc",
+      "year": "Year",
+      "yearValue": "2026",
+      "status": "Status",
+      "statusValue": "Submitted for evaluation"
+    },
+    "ctaLabel": "Article under evaluation",
+    "comingSoonHint": "The full text will be published in this section after evaluation."
   },
   "footer": {
     "rights": "© {{year}} Vitor Rosa - All rights reserved.",
@@ -244,7 +261,7 @@
   "cookies": {
     "ariaLabel": "Cookie and audience measurement notice",
     "title": "Cookies and audience measurement",
-    "text": "This page may use Google Analytics 4 to understand where visits come from and which downloads matter most, with anonymized IP addresses and Consent Mode v2. Nothing loads before your choice — and the TransferTool software stays 100% local.",
+    "text": "This page may use Google Analytics 4 to understand where visits come from, with anonymized IP addresses and Consent Mode v2. Nothing loads before your choice, and the TransferTool software stays 100% local.",
     "accept": "Accept",
     "reject": "Decline",
     "details": "Details in the privacy section"

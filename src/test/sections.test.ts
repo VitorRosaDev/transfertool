@@ -41,8 +41,8 @@ describe('configuracao das folhas', () => {
     expect(NAV_SECTIONS.map((section) => section.id)).toEqual([
       'overview',
       'howItWorks',
-      'downloads',
       'privacy',
+      'downloads',
       'faq',
     ])
   })

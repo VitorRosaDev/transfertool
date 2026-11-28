@@ -98,7 +98,7 @@ export function Section({
             ) : null}
 
             {subtitle ? (
-              <p className="mx-auto mt-4 max-w-2xl text-base leading-relaxed text-justify text-ink-600 sm:text-lg lg:mx-0 lg:text-left">
+              <p className="mx-auto mt-4 max-w-2xl text-base leading-relaxed text-pretty text-ink-600 sm:text-lg lg:mx-0 lg:text-left">
                 {subtitle}
               </p>
             ) : null}

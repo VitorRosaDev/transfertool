@@ -1,5 +1,6 @@
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
+import { motionValue } from 'framer-motion'
 import type { ReactNode } from 'react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
@@ -14,13 +15,24 @@ import { heroSectionRef } from '../lib/heroAnchor'
  * do canvas —, que e o que faz o cubo girar tambem quando o visitante passa o
  * mouse sobre o texto da esquerda.
  */
-const r3f = vi.hoisted(() => ({ frame: null as (() => void) | null }))
+const r3f = vi.hoisted(() => ({
+  frame: null as (() => void) | null,
+  /** Relogio da cena: zero por padrao, para a deriva e a flutuacao nao somarem. */
+  elapsed: 0,
+  frameloop: undefined as string | undefined,
+}))
 
 vi.mock('@react-three/fiber', () => ({
-  Canvas: ({ children }: { children: ReactNode }) => <div>{children}</div>,
-  useFrame: (callback: () => void) => {
-    r3f.frame = callback
+  Canvas: ({ children, frameloop }: { children: ReactNode; frameloop?: string }) => {
+    r3f.frameloop = frameloop
+    return <div>{children}</div>
   },
+  useFrame: (callback: (state: { clock: { elapsedTime: number } }) => void) => {
+    r3f.frame = () => callback({ clock: { elapsedTime: r3f.elapsed } })
+  },
+  // Sem WebGL: o mapa de ambiente nao tem renderer para gerar a textura.
+  useThree: (selector?: (state: { gl: null }) => unknown) =>
+    selector ? selector({ gl: null }) : { gl: null },
 }))
 
 const reducedMotion = vi.hoisted(() => ({ enabled: false }))
@@ -34,6 +46,7 @@ vi.mock('framer-motion', async (importOriginal) => {
 /** Pose de repouso e ganho do ponteiro, espelhando o componente. */
 const REST = { x: 0.45, y: -0.55 }
 const POINTER_TILT = 0.13
+const SCROLL_SPIN = 0.9
 
 /** Caixa logica do hero: entra no lugar do layout que o jsdom nao calcula. */
 const HERO_BOX = { width: 1200, height: 800 }
@@ -48,6 +61,15 @@ Object.defineProperty(Element.prototype, 'rotation', {
   configurable: true,
   writable: true,
   value: rotation,
+})
+
+/** Flutuacao, recuo e parallax do nucleo escrevem em `position`. */
+const position = { x: 0, y: 0, z: 0 }
+
+Object.defineProperty(Element.prototype, 'position', {
+  configurable: true,
+  writable: true,
+  value: position,
 })
 
 /** Monta o hero real (secao com o texto dentro) e aponta a ancora para ele. */
@@ -89,7 +111,12 @@ const logError = console.error.bind(console)
 beforeEach(() => {
   rotation.x = 0
   rotation.y = 0
+  position.x = 0
+  position.y = 0
+  position.z = 0
   r3f.frame = null
+  r3f.elapsed = 0
+  r3f.frameloop = undefined
   reducedMotion.enabled = false
 
   // O duble desenha os primitivos do three como elementos HTML desconhecidos e o
@@ -241,5 +268,38 @@ describe('TransferCoreCanvas', () => {
     unmount()
 
     expect(removeListener).toHaveBeenCalledWith('deviceorientation', expect.any(Function))
+  })
+
+  it('gira o cubo enquanto a folha seguinte cobre o hero', () => {
+    const progress = motionValue(0)
+    render(<TransferCoreCanvas progress={progress} />)
+
+    progress.set(1)
+    settle()
+
+    expect(rotation.y).toBeCloseTo(REST.y + SCROLL_SPIN, 3)
+    expect(rotation.x).toBeCloseTo(REST.x, 3)
+  })
+
+  it('para o laco de animacao quando o hero esta coberto', () => {
+    const { rerender } = render(<TransferCoreCanvas />)
+    expect(r3f.frameloop).toBe('always')
+
+    rerender(<TransferCoreCanvas active={false} />)
+    expect(r3f.frameloop).toBe('demand')
+  })
+
+  it('nao flutua nem deriva com movimento reduzido', () => {
+    reducedMotion.enabled = true
+    r3f.elapsed = 3.7
+    const progress = motionValue(1)
+    render(<TransferCoreCanvas progress={progress} />)
+
+    settle()
+
+    expect(r3f.frameloop).toBe('demand')
+    expect(rotation.x).toBeCloseTo(REST.x, 3)
+    expect(rotation.y).toBeCloseTo(REST.y, 3)
+    expect(position.y).toBeCloseTo(0, 3)
   })
 })

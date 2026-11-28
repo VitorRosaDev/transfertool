@@ -114,8 +114,10 @@ export function DownloadCard({ artifact, copy, showQrCode = false, qrValue }: Do
           // Download na mesma aba: o asset do GitHub responde com
           // `Content-Disposition: attachment`, entao o navegador baixa o
           // arquivo sem navegar para fora do site (nem abrir o GitHub).
+          // Botao de borda: o card e uma ficha de repositorio, nao uma oferta.
           <Button
             href={artifact.url}
+            variant="secondary"
             size="lg"
             className="w-full"
             onClick={() =>

@@ -1,7 +1,7 @@
 {
   "meta": {
-    "title": "TransferTool — Da coleta no depósito à automação no ERP",
-    "description": "TransferTool elimina a digitação manual no ERP: coleta offline-first em aplicativo móvel e automação RPA no desktop para transferências de almoxarifado. Baixe as duas aplicações."
+    "title": "TransferTool — automação de um sistema legado sem alterá-lo",
+    "description": "Projeto de pesquisa: um aplicativo offline-first e um robô de RPA que lançam no Atende.net as transferências do almoxarifado da Educação de Alvorada/RS, sem alterar o sistema."
   },
   "common": {
     "brand": "TransferTool",
@@ -18,21 +18,21 @@
   },
   "nav": {
     "ariaLabel": "Navegação principal",
-    "overview": "Visão geral",
+    "overview": "A ideia",
     "howItWorks": "Como funciona",
-    "downloads": "Downloads",
+    "downloads": "Código",
     "privacy": "Privacidade",
-    "faq": "FAQ",
-    "cta": "Baixar agora"
+    "faq": "Perguntas",
+    "cta": "A pesquisa"
   },
   "hero": {
-    "badge": "Automação de processos · Offline-first",
-    "titleLine1": "Da coleta no depósito",
-    "titleLine2": "à transferência lançada no sistema.",
-    "subtitle": "O TransferTool une um aplicativo móvel que funciona sem internet na hora da conferência da carga e um robô que lança o registro de forma automática no sistema de gestão.",
-    "ctaPrimary": "Baixar as aplicações",
+    "badge": "Projeto de pesquisa · ADS Unisinos · 2026",
+    "titleLine1": "O sistema legado fica.",
+    "titleLine2": "A redigitação, não.",
+    "subtitle": "Um aplicativo que funciona sem internet registra a carga na hora da conferência, e um robô lança a transferência no Atende.net pela mesma tela que o servidor usaria. O sistema da prefeitura não muda em nada.",
+    "ctaPrimary": "Entender a ideia",
     "ctaSecondary": "Ver como funciona",
-    "offlineNote": "Funciona sem internet · Os dados ficam no dispositivo",
+    "contextNote": "Estudo de caso · Almoxarifado da Educação · Alvorada/RS",
     "motion": {
       "enable": "Ativar movimento"
     },
@@ -44,89 +44,89 @@
   "overview": {
     "eyebrow": "O problema",
     "title": "O gargalo não é o estoque. É a digitação.",
-    "paragraph1": "No almoxarifado central, a conferência física acontece no galpão e o registro acontece no sistema. Entre esses dois mundos, o operador vira um transcritor manual: relê listas conferidas no papel e redigita centenas de linhas no ERP.",
-    "paragraph2": "Essa latência entre o que foi entregue e o que foi registrado custa tempo, desgasta a rotina e abre espaço para erros na digitação de quantidade, lote e destino — justamente nos dados que sustentam a prestação de contas da logística escolar.",
-    "solutionEyebrow": "A resposta",
-    "solutionTitle": "Dois aplicativos, um contrato só.",
-    "solutionText": "O TransferTool corta a digitação pela raiz. O aplicativo móvel entrega a carga pronta em um arquivo de transferência em formato JSON. O robô no desktop percorre a mesma rotina que o operador faria — só que de forma determinística, com lote e validade conferidos item a item.",
+    "paragraph1": "No almoxarifado central da Secretaria de Educação de Alvorada/RS, as listas do rancho chegavam em papel, eram conferidas no galpão e só depois das entregas eram transcritas, item a item, no Atende.net.",
+    "paragraph2": "Nesse intervalo, o saldo do sistema ficava defasado em relação ao estoque físico, e a transcrição disputava tempo com o resto do almoxarifado, exposta a omissões e a destinos escolhidos errado. O dado já tinha sido conferido uma vez. O trabalho era escrevê-lo de novo.",
+    "solutionEyebrow": "A ideia",
+    "solutionTitle": "Estruturar o dado na origem. Deixar o robô digitar.",
+    "solutionText": "O Atende.net não oferece interface de programação, e trocar de sistema não está em questão. Por isso o TransferTool liga dois aplicativos por um contrato simples: o celular gera um arquivo JSON com a carga conferida, e o robô no computador o lança no sistema pela própria interface, como faria uma pessoa. Um lado não conhece o outro.",
     "products": {
       "mobile": {
         "tag": "Android · Offline-first",
         "title": "TransferTool Mobile",
-        "text": "Coletor inteligente para o almoxarifado central. Monta cargas de rancho escolar e materiais de consumo com banco SQLite local, catálogo, histórico e regras de negócio que impedem edição fora de hora.",
+        "text": "Coletor para o almoxarifado. Monta as cargas do rancho por rota, origem e destino, com banco SQLite local, catálogo vinculado ao depósito e regras de estado que bloqueiam a edição depois da consolidação.",
         "bullets": {
-          "one": "Catálogo e histórico de cargas 100% no dispositivo",
-          "two": "Ciclo de vida Rascunho → Consolidada → Exportada",
-          "three": "Exportação do payload JSON validado"
+          "one": "Fluxo Rota → Origem → Destino, com destino só entre os códigos válidos",
+          "two": "Ciclo Rascunho → Consolidada → Exportada, com reabertura para correção",
+          "three": "Um arquivo JSON por rota, com os itens fracionados já convertidos"
         }
       },
       "desktop": {
         "tag": "Windows · Automação RPA",
         "title": "TransferTool RPA",
-        "text": "Robô em C#/.NET 8 com WPF que conversa com o ERP pela interface de depuração do próprio navegador (CDP). Importa os payloads por arrastar e soltar e executa a rotina de transferência tela por tela.",
+        "text": "Agente em C#/.NET 8 com WPF e Playwright. Conecta-se à sessão que o operador abriu no navegador (CDP), importa os arquivos por arrastar e soltar e preenche cada transferência no Atende.net.",
         "bullets": {
-          "one": "Fila de cargas agrupada por depósito de origem",
-          "two": "Agregação de lotes por validade e quantidade",
-          "three": "Log em tempo real com resultado por item"
+          "one": "Fila em árvore: Rota → Origem → cargas",
+          "two": "Lote pela validade mais próxima, completando a quantidade entre lotes",
+          "three": "Cada carga sinalizada por cor: concluída, parcial ou com item não localizado"
         }
       }
     },
     "benefits": {
-      "resilient": {
-        "title": "Zero conectividade, zero travamento",
-        "text": "SQLite com integridade referencial e modo WAL: o galpão pode estar sem sinal que a coleta continua."
+      "offline": {
+        "title": "Coleta que não depende de rede",
+        "text": "SQLite com integridade referencial e modo WAL. O galpão e as escolas podem estar sem sinal que a conferência continua."
       },
-      "typed": {
-        "title": "Contratos fortemente tipados",
-        "text": "O JSON de carga é desserializado, validado e sanitizado antes de qualquer interação com o ERP."
+      "destination": {
+        "title": "Destino só entre os códigos válidos",
+        "text": "O Atende.net ainda guarda cadastros antigos de escolas. No aplicativo, o destino é escolhido numa lista restrita aos códigos corretos, e não digitado."
       },
       "batches": {
-        "title": "Lotes na ordem correta",
-        "text": "O robô consulta cada código, agrega os lotes disponíveis e prioriza a validade mais próxima, completando quantidade entre lotes quando necessário."
+        "title": "Lote pela validade mais próxima",
+        "text": "O robô consulta os lotes de cada produto e começa pelo vencimento mais próximo, escolha que antes era feita à mão na separação."
       },
-      "auditable": {
-        "title": "Rastreável por design",
-        "text": "Cada transição de status da carga fica registrada em log de auditoria, com estado anterior, novo estado, usuário e motivo."
+      "audit": {
+        "title": "Cada mudança de estado registrada",
+        "text": "Consolidar, exportar ou reabrir uma carga gera um registro local com estado anterior, novo estado, data e motivo."
       }
     }
   },
   "howItWorks": {
     "eyebrow": "Como funciona",
-    "title": "Cinco passos, do galpão ao ERP.",
-    "subtitle": "A carga nasce no celular, é assinada ainda no pátio e termina lançada no sistema sem uma única digitação de item.",
+    "title": "Cinco passos, do galpão ao sistema.",
+    "subtitle": "A carga nasce no celular durante a conferência e termina lançada no Atende.net pelo robô. O servidor confere uma vez e acompanha o resultado.",
     "steps": {
       "montar": {
         "label": "Passo 1",
         "title": "Montar a carga",
-        "text": "O coletor abre uma nova carga no aplicativo, escolhe origem e destino e adiciona os itens conferidos no galpão. Tudo é gravado localmente, sem depender de rede."
+        "text": "Na conferência, o operador escolhe a rota, o depósito de origem e a escola de destino, numa lista restrita aos códigos válidos, e adiciona os itens pelo código ou pelas primeiras letras do nome. Tudo fica gravado no aparelho, sem rede."
       },
       "fechar": {
         "label": "Passo 2",
-        "title": "Fechar e assinar",
-        "text": "Com a conferência concluída, a carga é consolidada com assinatura física. As regras de estado bloqueiam alterações de itens depois desse ponto."
+        "title": "Consolidar a carga",
+        "text": "Concluída a conferência, a carga é consolidada e deixa de aceitar edição. Se um erro aparece antes da expedição, ela pode ser reaberta para correção, e a reabertura fica registrada."
       },
       "exportar": {
         "label": "Passo 3",
-        "title": "Exportar o payload",
-        "text": "A carga vira um arquivo JSON com origem, destino e itens. O arquivo é compartilhado do celular para a estação do almoxarifado por qualquer meio disponível."
+        "title": "Exportar por rota",
+        "text": "As cargas viram um arquivo JSON por rota, com origem, destino e itens identificados por código, nunca pela descrição. O arquivo vai do celular para o computador do almoxarifado pelo meio que estiver à mão."
       },
       "importar": {
         "label": "Passo 4",
         "title": "Importar no robô",
-        "text": "No desktop, o operador arrasta o arquivo para o TransferTool RPA. As cargas entram numa fila agrupada por depósito de origem, com validação imediata do conteúdo."
+        "text": "No computador, o operador arrasta os arquivos para o TransferTool RPA. As cargas entram numa fila em árvore, por rota e origem, e são validadas antes de qualquer contato com o sistema."
       },
       "automatizar": {
         "label": "Passo 5",
-        "title": "Automatizar no ERP",
-        "text": "Com a sessão já aberta, o robô assume a rotina: abre a inclusão de transferência, preenche depósitos, seleciona o lote por validade e quantidade, inclui cada item e confirma o documento."
+        "title": "Lançar no Atende.net",
+        "text": "Na sessão aberta pelo operador, o robô preenche a transferência, escolhe o lote pela validade, inclui cada item e confirma. Cada carga termina marcada em verde, em âmbar (quantidade parcial) ou em vermelho (item não localizado)."
       }
     },
-    "humanNote": "O login no ERP continua sendo feito por uma pessoa. O robô assume a partir da tela de inclusão de transferência e nunca guarda credenciais."
+    "humanNote": "O login no Atende.net continua sendo feito por uma pessoa. O robô trabalha na sessão dela e nunca guarda credenciais."
   },
   "downloads": {
-    "eyebrow": "Downloads",
-    "title": "Leve o TransferTool para o seu almoxarifado.",
-    "subtitle": "As duas aplicações são gratuitas e distribuídas pelo repositório de releases do projeto no GitHub. O aplicativo móvel é o ponto de partida; o robô é o passo seguinte.",
+    "eyebrow": "Código e versões",
+    "title": "Feito para um almoxarifado. Aberto para estudo.",
+    "subtitle": "Os binários da versão 1.2.0 estão no repositório público de releases. O aplicativo vem com o cadastro de depósitos e escolas de Alvorada, e o robô segue as telas do Atende.net: usar em outro lugar exige adaptar os dois.",
     "versionLabel": "Versão {{version}}",
     "platform": "Plataforma",
     "fileLabel": "Arquivo",
@@ -136,28 +136,28 @@
     "comingSoonHint": "O botão é liberado assim que o artefato for publicado no repositório de releases.",
     "allReleases": "Ver todas as releases no GitHub",
     "scanQr": "Aponte a câmera do Android para abrir o download direto no aparelho.",
-    "integrity": "Os binários são publicados como releases assinadas no GitHub — o mesmo canal versionado usado pelo código-fonte.",
+    "integrity": "As versões são publicadas no repositório de releases do GitHub. O instalador do Windows não tem assinatura de código, por isso o sistema pode exibir o aviso de aplicativo baixado da internet.",
     "desktop": {
       "name": "TransferTool RPA",
       "platformValue": "Windows 10/11 (x64)",
       "requirementsTitle": "Antes de instalar",
-      "requirement1": "Windows 10 ou 11 de 64 bits, com o mesmo navegador que você já usa para acessar o ERP.",
+      "requirement1": "Windows 10 ou 11 de 64 bits, com Chrome ou Edge, o navegador usado para acessar o Atende.net.",
       "requirement2": "Permissão para executar o instalador; o Windows pode exibir o aviso padrão de aplicativo baixado da internet.",
-      "requirement3": "Sua sessão aberta no portal do ERP. O robô nunca armazena login nem senha."
+      "requirement3": "Sessão aberta no Atende.net pelo operador. O robô nunca armazena login nem senha."
     },
     "mobile": {
       "name": "TransferTool Mobile",
       "platformValue": "Android 8.0 ou superior",
       "requirementsTitle": "Antes de instalar",
       "requirement1": "Habilite a instalação de aplicativos de fontes confiáveis nas configurações do Android.",
-      "requirement2": "O APK é assinado e distribuído pelo repositório oficial do projeto.",
+      "requirement2": "O APK é distribuído pelo repositório de releases do projeto, fora da Play Store.",
       "requirement3": "Espaço livre suficiente para o banco de cargas local crescer junto com o histórico."
     }
   },
   "privacy": {
     "eyebrow": "Privacidade",
-    "title": "Os dados do município não circulam por aí.",
-    "subtitle": "O TransferTool é local por decisão de arquitetura, não por configuração. Não existe servidor intermediário, conta em nuvem ou sincronização com terceiros.",
+    "title": "Os dados do município não saem do almoxarifado.",
+    "subtitle": "O TransferTool é local por decisão de arquitetura, não por configuração. Não existe servidor intermediário, conta em nuvem nem sincronização com terceiros.",
     "badges": {
       "local": {
         "title": "Processamento local",
@@ -177,58 +177,75 @@
       },
       "session": {
         "title": "Sessão do ERP preservada",
-        "text": "O robô usa a sessão que o operador já abriu no navegador; credenciais nunca são armazenadas."
+        "text": "O robô usa a sessão que o operador já abriu no navegador. Credenciais nunca são armazenadas."
       },
       "audit": {
         "title": "Trilha de auditoria",
-        "text": "As transições de estado das cargas ficam registradas localmente para conferência posterior."
+        "text": "As mudanças de estado das cargas ficam registradas no aparelho para conferência posterior."
       }
     },
-    "pageNote": "Esta página é uma vitrine. Ela só usa o Google Analytics quando você autoriza, e a autorização pode ser alterada a qualquer momento no rodapé."
+    "pageNote": "Esta é uma página de divulgação. Ela só usa o Google Analytics quando você autoriza, e a autorização pode ser alterada a qualquer momento no rodapé."
   },
   "faq": {
-    "eyebrow": "Perguntas frequentes",
-    "title": "Dúvidas antes de baixar.",
+    "eyebrow": "Perguntas",
+    "title": "Perguntas sobre a ideia.",
     "items": {
       "offline": {
         "question": "O aplicativo móvel precisa de internet para funcionar?",
-        "answer": "Não. A coleta foi construída offline-first: catálogo, cargas e histórico ficam em SQLite no próprio aparelho. A internet só ajuda a levar o arquivo JSON até a estação do almoxarifado — e mesmo isso pode ser feito por cabo, pendrive ou compartilhamento local."
+        "answer": "Não. A coleta foi construída offline-first: catálogo, cargas e histórico ficam em SQLite no próprio aparelho. A rede só ajuda a levar o arquivo JSON até o computador do almoxarifado, e mesmo isso pode ser feito por cabo ou compartilhamento local."
       },
       "erp": {
-        "question": "O TransferTool substitui o ERP?",
-        "answer": "Não. O ERP continua sendo a fonte oficial dos dados. O TransferTool apenas executa a mesma rotina de lançamento que um operador faria, com menos digitação e menos erro, e deixa o ciclo de vida da carga no sistema de destino."
+        "question": "O TransferTool substitui o sistema da prefeitura?",
+        "answer": "Não. O Atende.net continua sendo o registro oficial. A ferramenta faz o lançamento que o servidor faria, pela mesma interface, e o sistema não sofre alteração. Isso tem um custo: os limites do sistema continuam lá. Os cadastros antigos de escolas, por exemplo, seguem existindo; o aplicativo só impede que sejam escolhidos."
       },
       "compatibility": {
-        "question": "Funciona com outros ERPs além do Atende.Net?",
-        "answer": "A versão atual automatiza o portal Atende.Net (IPM Sistemas), cenário para o qual os seletores e o fluxo foram mapeados. Como a camada de automação fica isolada em uma classe de fluxo dedicada, adaptar para outro sistema é substituir essa camada, sem tocar no restante da aplicação."
+        "question": "Funciona em outro almoxarifado ou com outro sistema?",
+        "answer": "Não sem adaptação. O robô foi mapeado para as telas do Atende.net, e o aplicativo vem com os depósitos e as escolas de Alvorada. O que se leva para outro contexto é a ideia: estruturar o dado na conferência e deixar o lançamento para um robô de interface. Mesmo aqui, uma mudança na página do Atende.net pode exigir a revisão dos seletores do robô."
+      },
+      "operator": {
+        "question": "Quem opera a ferramenta hoje?",
+        "answer": "Uma pessoa: o autor, que desenvolveu e usa a ferramenta no almoxarifado. Essa dependência é o principal risco do projeto. O caminho apontado no estudo é treinar outros servidores e formalizar o procedimento de uso."
       },
       "security": {
-        "question": "Automatizar dentro do ERP é seguro?",
-        "answer": "O robô usa a interface de depuração do próprio navegador, na sessão que o operador abriu manualmente. Ele nunca guarda login, senha ou token, e prefere parar a forçar a operação: itens sem lote disponível são registrados em vermelho e faltas de estoque aparecem em âmbar."
+        "question": "Automatizar dentro do sistema é seguro?",
+        "answer": "O robô trabalha na sessão que o operador abriu no navegador e nunca guarda login, senha ou token. Diante de uma eventualidade, ele registra em vez de forçar: item não localizado fica em vermelho e quantidade parcial fica em âmbar. Cliques críticos são repetidos até três vezes antes de a execução parar com um diagnóstico."
       },
       "requirements": {
         "question": "Quais são os requisitos de cada aplicação?",
-        "answer": "No desktop: Windows 10 ou 11 de 64 bits, com o navegador usado pelo ERP instalado. No celular: Android 8.0 ou superior e permissão para instalar aplicativos de fontes confiáveis. Não há dependência de servidor, banco de dados central ou licença adicional."
+        "answer": "No computador: Windows 10 ou 11 de 64 bits, com Chrome ou Edge. No celular: Android 8.0 ou superior e permissão para instalar aplicativos fora da Play Store. Não há servidor, banco de dados central nem licença adicional."
       },
       "data": {
         "question": "Algum dado do município sai da rede local?",
-        "answer": "Nenhum. Não existe servidor intermediário nem sincronização com serviços de terceiros em nenhuma etapa do fluxo. O histórico oficial permanece no ERP e o histórico da coleta permanece no aparelho."
+        "answer": "Não. Não existe servidor intermediário nem sincronização com serviços de terceiros em nenhuma etapa do fluxo. O histórico oficial permanece no Atende.net, e o histórico da coleta, no aparelho."
       },
       "updates": {
-        "question": "Como recebo atualizações?",
-        "answer": "Cada versão é publicada como release assinada no repositório do projeto. Basta voltar a esta página e baixar o novo instalador ou APK quando uma versão for anunciada."
+        "question": "Como acompanhar novas versões?",
+        "answer": "Cada versão é publicada no repositório público de releases, com as notas do que mudou. Esta página aponta sempre para a versão mais recente."
       }
     }
   },
   "research": {
-    "eyebrow": "Pesquisa acadêmica",
-    "title": "O TransferTool nasceu de uma pesquisa científica.",
-    "body1": "Este ecossistema é a parte prática da pesquisa acadêmica de estudo de caso \"Automação de Processos Logísticos no Setor Público — uma arquitetura integrada para automação robótica de processos em sistemas de gestão\". O estudo parte de um gargalo real: no almoxarifado central da rede municipal de Alvorada/RS, o operador transcreve manualmente, para o ERP Atende.net, as listas conferidas no galpão.",
-    "body2": "A arquitetura proposta une a coleta offline-first no celular à automação RPA no desktop para eliminar essa digitação — sem substituir o sistema legado. O artigo completo será disponibilizado aqui após a conclusão da pesquisa.",
-    "paperLabel": "Artigo científico",
-    "paperTitle": "Automação de Processos Logísticos no Setor Público",
-    "ctaLabel": "Artigo em elaboração",
-    "comingSoonHint": "O arquivo será publicado nesta seção assim que o artigo for concluído e defendido."
+    "eyebrow": "A pesquisa",
+    "title": "A ferramenta é a parte prática de um estudo de caso.",
+    "body1": "O TransferTool nasceu do trabalho de conclusão do curso de Análise e Desenvolvimento de Sistemas da Unisinos. O estudo comparou o registro manual das transferências do depósito de nutrição com o registro feito pela ferramenta, a partir dos relatórios do próprio sistema, dos registros de execução do robô e de uma entrevista com a direção do almoxarifado.",
+    "body2": "É um caso único, com limites declarados: um ciclo de abastecimento avaliado e um autor que também desenvolveu e operou a ferramenta. Os resultados estão no artigo, que será publicado aqui depois da avaliação.",
+    "questionLabel": "Questão de pesquisa",
+    "question": "Como o TransferTool se compara ao processo manual quanto ao tempo de registro e à integridade dos dados nas transferências do almoxarifado?",
+    "paperLabel": "Artigo · Projeto Final II",
+    "paperTitle": "Automação de processos logísticos no setor público",
+    "paperSubtitle": "Uma solução de coleta móvel de dados e automação robótica de processos para sistemas integrados de gestão",
+    "details": {
+      "course": "Curso",
+      "courseValue": "Análise e Desenvolvimento de Sistemas · Unisinos",
+      "advisor": "Orientação",
+      "advisorValue": "Prof.ª Ma. Tatiane Coreixas de Moraes",
+      "year": "Ano",
+      "yearValue": "2026",
+      "status": "Situação",
+      "statusValue": "Entregue para avaliação"
+    },
+    "ctaLabel": "Artigo em avaliação",
+    "comingSoonHint": "O texto completo será publicado nesta seção depois da avaliação."
   },
   "footer": {
     "rights": "© {{year}} Vitor Rosa - All rights reserved.",
@@ -244,7 +261,7 @@
   "cookies": {
     "ariaLabel": "Aviso de cookies e medição de audiência",
     "title": "Cookies e medição de audiência",
-    "text": "Esta página pode usar o Google Analytics 4 para entender de onde vêm as visitas e quais downloads interessam mais, com endereço IP anonimizado e Consent Mode v2. Nada é carregado antes da sua escolha — e o software TransferTool continua 100% local.",
+    "text": "Esta página pode usar o Google Analytics 4 para entender de onde vêm as visitas, com endereço IP anonimizado e Consent Mode v2. Nada é carregado antes da sua escolha, e o software TransferTool continua 100% local.",
     "accept": "Aceitar",
     "reject": "Recusar",
     "details": "Detalhes na seção de privacidade"

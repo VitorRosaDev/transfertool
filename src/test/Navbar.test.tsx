@@ -42,10 +42,7 @@ describe('Navbar', () => {
 
     const nav = screen.getByRole('navigation', { name: /navegação principal/i })
 
-    expect(within(nav).getByRole('link', { name: 'Visão geral' })).toHaveAttribute(
-      'href',
-      '#overview',
-    )
+    expect(within(nav).getByRole('link', { name: 'A ideia' })).toHaveAttribute('href', '#overview')
     expect(within(nav).getByRole('link', { name: 'Como funciona' })).toHaveAttribute(
       'href',
       '#howItWorks',
@@ -71,13 +68,15 @@ describe('Navbar', () => {
     expect(window.location.hash).toBe('')
   })
 
-  it('usa icone generico no CTA mobile sem perder o nome acessivel', () => {
+  it('leva o botao do cabecalho a pesquisa, sem perder o nome acessivel no mobile', () => {
     render(<Navbar />)
 
-    const downloadLink = screen.getByRole('link', { name: 'Baixar agora' })
-    expect(downloadLink).toHaveAttribute('href', '#downloads')
-    expect(downloadLink.querySelector('svg')).toHaveAttribute('stroke-width', '2.5')
-    expect(downloadLink.querySelector('.sr-only')).toHaveTextContent('Baixar agora')
+    const researchLink = screen.getByRole('link', { name: 'A pesquisa' })
+    expect(researchLink).toHaveAttribute('href', '#research')
+    expect(researchLink.querySelector('svg')).not.toBeNull()
+    expect(researchLink.querySelector('.sr-only')).toHaveTextContent('A pesquisa')
+    // Botao de borda: a pagina nao empurra o visitante para um download.
+    expect(researchLink.className).not.toContain('bg-brand-600')
   })
 
   it('mantem o seletor fora da barra fixa e oferece o seletor dentro do menu', async () => {

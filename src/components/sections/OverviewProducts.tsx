@@ -7,7 +7,7 @@ import { IconCheck, IconMonitor, IconSmartphone } from '../ui/icons'
 const PRODUCT_IDS = ['mobile', 'desktop'] as const
 const PRODUCT_ICONS = { mobile: IconSmartphone, desktop: IconMonitor }
 const BULLET_KEYS = ['one', 'two', 'three'] as const
-const BENEFIT_IDS = ['resilient', 'typed', 'batches', 'auditable'] as const
+const BENEFIT_IDS = ['offline', 'destination', 'batches', 'audit'] as const
 
 /**
  * Bloco final da secao 01: as duas aplicacoes lado a lado e, logo abaixo, as
@@ -41,7 +41,7 @@ export function OverviewProducts() {
                   </IconTile>
                 </div>
 
-                <p className="mt-5 text-justify text-sm leading-relaxed text-ink-600">
+                <p className="mt-5 text-pretty text-sm leading-relaxed text-ink-600">
                   {t(`overview.products.${id}.text`)}
                 </p>
 
@@ -66,7 +66,7 @@ export function OverviewProducts() {
             <h3 className="mt-4 text-base font-semibold text-ink-900">
               {t(`overview.benefits.${id}.title`)}
             </h3>
-            <p className="mt-2 text-justify text-sm leading-relaxed text-ink-600">
+            <p className="mt-2 text-pretty text-sm leading-relaxed text-ink-600">
               {t(`overview.benefits.${id}.text`)}
             </p>
           </li>

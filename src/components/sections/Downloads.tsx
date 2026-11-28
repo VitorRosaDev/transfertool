@@ -9,7 +9,7 @@ import { Section } from '../ui/Section'
 import { DownloadCard, type DownloadCardCopy } from './DownloadCard'
 
 /**
- * Secao 03 — os dois instaladores.
+ * Secao 05 — codigo e versoes, discreta: a pagina divulga uma ideia, nao um produto.
  *
  * A copia de cada plataforma e resolvida aqui (e nao dentro do `DownloadCard`)
  * para que o card receba apenas dados e continue reaproveitavel.
@@ -36,7 +36,7 @@ export function Downloads() {
   return (
     <Section
       id="downloads"
-      number="03"
+      number="05"
       eyebrow={t('downloads.eyebrow')}
       title={t('downloads.title')}
       subtitle={t('downloads.subtitle')}

@@ -21,10 +21,10 @@ export function Overview() {
     <Section id="overview" number="01" eyebrow={t('overview.eyebrow')} title={t('overview.title')}>
       <div className="grid gap-10 lg:grid-cols-12 lg:gap-16">
         <Reveal className="lg:col-span-7">
-          <p className="text-justify text-base leading-relaxed text-ink-600">
+          <p className="text-pretty text-base leading-relaxed text-ink-600">
             {t('overview.paragraph1')}
           </p>
-          <p className="mt-5 text-justify text-base leading-relaxed text-ink-600">
+          <p className="mt-5 text-pretty text-base leading-relaxed text-ink-600">
             {t('overview.paragraph2')}
           </p>
         </Reveal>
@@ -39,7 +39,7 @@ export function Overview() {
               {t('overview.solutionTitle')}
             </h3>
 
-            <p className="mt-3 text-justify text-sm leading-relaxed text-ink-600">
+            <p className="mt-3 text-pretty text-sm leading-relaxed text-ink-600">
               {t('overview.solutionText')}
             </p>
 

@@ -15,10 +15,13 @@ export const SECTIONS = [
   { id: 'inicio', tone: 'dark', chrome: 'transparent' },
   { id: 'overview', tone: 'light', chrome: 'glass', navLabelKey: 'nav.overview' },
   { id: 'howItWorks', tone: 'dark', chrome: 'glass', navLabelKey: 'nav.howItWorks' },
-  { id: 'downloads', tone: 'light', chrome: 'glass', navLabelKey: 'nav.downloads' },
+  // A pesquisa sobe para o meio da pagina: e a origem da ideia, nao um apendice.
+  // Fica fora do menu porque o botao do cabecalho ja leva ate ela.
+  { id: 'research', tone: 'light', chrome: 'glass' },
   { id: 'privacy', tone: 'dark', chrome: 'glass', navLabelKey: 'nav.privacy' },
-  { id: 'faq', tone: 'light', chrome: 'glass', navLabelKey: 'nav.faq' },
-  { id: 'research', tone: 'dark', chrome: 'glass' },
+  // O id continua `downloads` para nao quebrar links antigos; o rotulo e "Codigo".
+  { id: 'downloads', tone: 'light', chrome: 'glass', navLabelKey: 'nav.downloads' },
+  { id: 'faq', tone: 'dark', chrome: 'glass', navLabelKey: 'nav.faq' },
 ] as const
 
 type SectionEntry = (typeof SECTIONS)[number]

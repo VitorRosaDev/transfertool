@@ -1,8 +1,9 @@
-import { Canvas, useFrame } from '@react-three/fiber'
-import { useReducedMotion } from 'framer-motion'
-import { useEffect, useRef, useState, type RefObject } from 'react'
+import { Canvas, useFrame, useThree } from '@react-three/fiber'
+import { useReducedMotion, type MotionValue } from 'framer-motion'
+import { useEffect, useMemo, useRef, useState, type RefObject } from 'react'
 import { useTranslation } from 'react-i18next'
-import { MathUtils, type Group } from 'three'
+import { MathUtils, PMREMGenerator, type Group } from 'three'
+import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js'
 
 import { heroSectionRef } from '../../lib/heroAnchor'
 import { IconSmartphone } from '../ui/icons'
@@ -26,16 +27,58 @@ const THICKNESS = 0.16
 const CUBE_COLOR = '#3b76f6'
 
 /**
- * Material: quase todo difuso, com um brilho especular curto.
+ * Material: azul com verniz (clearcoat) sobre um mapa de ambiente de sala.
  *
- * Metal alto (0.8+) sem environment map deixaria a peca quase preta, porque so
- * restaria o reflexo das luzes diretas — o cubo sumiria no fundo escuro do hero.
+ * Com o ambiente, as arestas ganham reflexo de verdade nas curvas dos
+ * cilindros — sem ele, metal ou verniz so refletiriam as luzes diretas e o cubo
+ * escureceria contra o fundo do hero.
  */
-const METALNESS = 0
-const ROUGHNESS = 0.1
+const METALNESS = 0.1
+const ROUGHNESS = 0.28
+const CLEARCOAT = 0.25
+const CLEARCOAT_ROUGHNESS = 0.2
+
+/**
+ * Peso do ambiente no material. A sala do `RoomEnvironment` e clara: com peso
+ * cheio ela lava o azul ate um pastel. Baixo assim, sobra o reflexo nas curvas
+ * e a cor da marca continua saturada.
+ */
+const ENV_INTENSITY = 0.5
+const SCENE_ENV_INTENSITY = 0.35
 
 /** Luz propria: impede que as arestas apaguem de todo contra o fundo escuro. */
-const EMISSIVE_INTENSITY = 0.1
+const EMISSIVE_INTENSITY = 0.12
+
+/** Quinas um pouco mais grossas que as barras: leem como juntas, nao como emendas. */
+const JOINT_RADIUS = THICKNESS * 1.18
+
+/**
+ * Nucleo: a carga que atravessa o sistema — uma folha (o arquivo JSON) com
+ * linhas de "codigo" nas duas faces. Fica dentro do cubo vazado e brilha por
+ * emissao, sem pos-processamento.
+ */
+const SHEET_SIZE: Vec3 = [1.2, 1.55, 0.07]
+const SHEET_COLOR = '#dbe8fe'
+const LINE_COLOR = '#6096fa'
+const LINE_HEIGHT = 0.075
+/** Largura relativa de cada linha: lembra chaves e valores de um JSON. */
+const LINE_WIDTHS = [0.42, 0.66, 0.54, 0.72, 0.36] as const
+
+/** O nucleo segue o ponteiro com parte do ganho da moldura: da profundidade. */
+const CORE_PARALLAX = 0.14
+
+/** Flutuacao em repouso (amplitude em unidades de cena e velocidade). */
+const FLOAT_AMPLITUDE = 0.06
+const FLOAT_SPEED = 0.8
+const CORE_FLOAT_SPEED = 1.15
+
+/** Deriva lenta do giro, para o cubo nao parecer congelado sem interacao. */
+const DRIFT_AMPLITUDE = 0.06
+const DRIFT_SPEED = 0.35
+
+/** Enquanto a folha seguinte cobre o hero, o cubo gira e recua no palco. */
+const SCROLL_SPIN = 0.9
+const SCROLL_RECEDE = 1.6
 
 /** Repouso em tres quartos: de frente o cubo pareceria uma chapa chapada. */
 const REST_TILT: Vec3 = [0.45, -0.55, 0]
@@ -95,13 +138,92 @@ const VERTICES: readonly Vec3[] = [
  */
 function CubeMaterial() {
   return (
-    <meshStandardMaterial
+    <meshPhysicalMaterial
       color={CUBE_COLOR}
       emissive={CUBE_COLOR}
       emissiveIntensity={EMISSIVE_INTENSITY}
       metalness={METALNESS}
       roughness={ROUGHNESS}
+      clearcoat={CLEARCOAT}
+      clearcoatRoughness={CLEARCOAT_ROUGHNESS}
+      envMapIntensity={ENV_INTENSITY}
     />
+  )
+}
+
+/**
+ * Mapa de ambiente gerado na hora (`RoomEnvironment`, que vem com o `three`).
+ *
+ * Evita baixar um HDR e evita o `drei`: o PMREM pre-filtra a sala uma vez por
+ * renderer. A textura entra na cena de forma declarativa (`attach`), e o R3F a
+ * desliga do `scene.environment` ao desmontar; o descarte fica no efeito.
+ */
+function RoomLighting() {
+  const gl = useThree((state) => state.gl)
+
+  const texture = useMemo(() => {
+    if (!gl) return null
+
+    const pmrem = new PMREMGenerator(gl)
+    const room = new RoomEnvironment()
+    const map = pmrem.fromScene(room, 0.04).texture
+    room.dispose()
+    pmrem.dispose()
+
+    return map
+  }, [gl])
+
+  useEffect(() => () => texture?.dispose(), [texture])
+
+  return texture ? <primitive object={texture} attach="environment" /> : null
+}
+
+/**
+ * Folha de payload: o arquivo que o celular gera e o robo consome.
+ *
+ * As linhas ficam nas duas faces para o nucleo continuar legivel quando o cubo
+ * gira e mostra o verso.
+ */
+function PayloadSheet() {
+  const [width, height, depth] = SHEET_SIZE
+  const top = height / 2 - 0.26
+  const left = -width / 2 + 0.16
+
+  return (
+    <group>
+      <mesh>
+        <boxGeometry args={SHEET_SIZE} />
+        <meshPhysicalMaterial
+          color={SHEET_COLOR}
+          emissive={CUBE_COLOR}
+          emissiveIntensity={0.18}
+          roughness={0.35}
+          clearcoat={0.6}
+          transparent
+          opacity={0.92}
+        />
+      </mesh>
+
+      {[1, -1].map((face) =>
+        LINE_WIDTHS.map((ratio, index) => {
+          const lineWidth = (width - 0.32) * ratio
+
+          return (
+            <mesh
+              key={`line-${face}-${index}`}
+              position={[
+                left + lineWidth / 2,
+                top - index * 0.2,
+                (face * depth) / 2 + face * 0.004,
+              ]}
+            >
+              <boxGeometry args={[lineWidth, LINE_HEIGHT, 0.006]} />
+              <meshBasicMaterial color={LINE_COLOR} toneMapped={false} />
+            </mesh>
+          )
+        }),
+      )}
+    </group>
   )
 }
 
@@ -235,67 +357,120 @@ function usePointerInHero() {
 }
 
 /**
- * Cubo vazado azul: 12 cilindros nas arestas e 8 esferas nas quinas.
+ * Cubo vazado azul: 12 cilindros nas arestas, 8 esferas nas quinas e, dentro, a
+ * folha de payload.
  *
- * O giro persegue o ponteiro com interpolacao, entao o cubo acompanha o mouse
- * sem saltar. Com `prefers-reduced-motion` o alvo volta a ser a pose de repouso
- * e o palco passa a desenhar sob demanda, sem laco de animacao.
+ * Tres camadas, cada uma com um so trabalho:
+ * - `float`: flutuacao em repouso e recuo enquanto a folha seguinte cobre o hero;
+ * - `frame`: o giro, que persegue o ponteiro (ou o giroscopio) com interpolacao;
+ * - `core`: a folha, que segue o ponteiro com ganho menor (parallax interno).
+ *
+ * Com `prefers-reduced-motion` o alvo volta a ser a pose de repouso, sem
+ * flutuacao nem deriva, e o palco desenha sob demanda.
  */
 function HollowCube({
   still,
   pointer,
   orientation,
+  progress,
 }: {
   still: boolean
   pointer: RefObject<PointerOffset>
   orientation: RefObject<RotationInput>
+  progress?: MotionValue<number>
 }) {
-  const groupRef = useRef<Group>(null)
+  const floatRef = useRef<Group>(null)
+  const frameRef = useRef<Group>(null)
+  const coreRef = useRef<Group>(null)
 
-  useFrame(() => {
-    const group = groupRef.current
-    if (!group) return
+  useFrame((state) => {
+    const frame = frameRef.current
+    if (!frame) return
 
+    const time = still ? 0 : state.clock.elapsedTime
+    const covered = still ? 0 : (progress?.get() ?? 0)
     const input = orientation.current.active ? orientation.current : pointer.current
     const tilt = orientation.current.active ? ORIENTATION_TILT : POINTER_TILT
 
     // O ponteiro vai de -1 a 1 nos dois eixos; a soma tem o sinal de Y invertido
-    // para o cubo virar como se o visitante o empurrasse.
+    // para o cubo virar como se o visitante o empurrasse. A deriva e o giro do
+    // scroll somam por cima, e os dois sao zero em repouso absoluto.
+    const drift = Math.sin(time * DRIFT_SPEED) * DRIFT_AMPLITUDE
     const targetX = REST_TILT[0] - (still ? 0 : input.y * tilt)
-    const targetY = REST_TILT[1] + (still ? 0 : input.x * tilt)
+    const targetY = REST_TILT[1] + (still ? 0 : input.x * tilt) + drift + covered * SCROLL_SPIN
 
-    group.rotation.x = MathUtils.lerp(group.rotation.x, targetX, SMOOTHING)
-    group.rotation.y = MathUtils.lerp(group.rotation.y, targetY, SMOOTHING)
+    frame.rotation.x = MathUtils.lerp(frame.rotation.x, targetX, SMOOTHING)
+    frame.rotation.y = MathUtils.lerp(frame.rotation.y, targetY, SMOOTHING)
+
+    const float = floatRef.current
+    if (float) {
+      float.position.y = Math.sin(time * FLOAT_SPEED) * FLOAT_AMPLITUDE
+      float.position.z = MathUtils.lerp(float.position.z, -covered * SCROLL_RECEDE, SMOOTHING * 2)
+    }
+
+    const core = coreRef.current
+    if (core) {
+      const parallax = still ? 0 : CORE_PARALLAX
+      // Fase deslocada da moldura (+1 rad), para a folha nao boiar em bloco com
+      // o cubo; em repouso absoluto o termo sai inteiro, sem offset residual.
+      const bob = still ? 0 : Math.sin(time * CORE_FLOAT_SPEED + 1) * FLOAT_AMPLITUDE
+      core.position.x = MathUtils.lerp(core.position.x, input.x * parallax, SMOOTHING)
+      core.position.y = MathUtils.lerp(core.position.y, input.y * parallax + bob, SMOOTHING)
+    }
   })
 
   return (
-    <group ref={groupRef} rotation={REST_TILT}>
-      {EDGES.map((edge, index) => (
-        <mesh key={`edge-${index}`} position={edge.position} rotation={edge.rotation}>
-          {/* Cilindro: raio superior, raio inferior, altura, segmentos radiais. */}
-          <cylinderGeometry args={[THICKNESS, THICKNESS, EDGE, 16]} />
-          <CubeMaterial />
-        </mesh>
-      ))}
+    <group ref={floatRef}>
+      <group ref={frameRef} rotation={REST_TILT}>
+        {EDGES.map((edge, index) => (
+          <mesh key={`edge-${index}`} position={edge.position} rotation={edge.rotation}>
+            {/* Cilindro: raio superior, raio inferior, altura, segmentos radiais. */}
+            <cylinderGeometry args={[THICKNESS, THICKNESS, EDGE, 24]} />
+            <CubeMaterial />
+          </mesh>
+        ))}
 
-      {VERTICES.map((position, index) => (
-        <mesh key={`vertex-${index}`} position={position}>
-          <sphereGeometry args={[THICKNESS, 16, 16]} />
-          <CubeMaterial />
-        </mesh>
-      ))}
+        {VERTICES.map((position, index) => (
+          <mesh key={`vertex-${index}`} position={position}>
+            <sphereGeometry args={[JOINT_RADIUS, 24, 24]} />
+            <CubeMaterial />
+          </mesh>
+        ))}
+
+        <group ref={coreRef}>
+          <PayloadSheet />
+          {/* Luz que sai do nucleo: acende o lado de dentro das arestas. */}
+          <pointLight color={LINE_COLOR} intensity={1.2} distance={4} decay={2} />
+        </group>
+      </group>
     </group>
   )
 }
 
+interface TransferCoreCanvasProps {
+  className?: string
+  /** Quanto a folha seguinte ja cobriu o hero (0 a 1), vindo do scroll. */
+  progress?: MotionValue<number>
+  /**
+   * Falso quando o hero esta coberto: a folha continua presa (sticky) atras das
+   * outras, entao o laco de animacao pararia de valer a pena sem ninguem ver.
+   */
+  active?: boolean
+}
+
 /**
- * Nucleo do TransferTool na dobra inicial: um cubo vazado azul — a carga
- * atravessando o sistema — que gira conforme o ponteiro passa por cima dele.
+ * Nucleo do TransferTool na dobra inicial: um cubo vazado azul carregando a
+ * folha de payload — a carga atravessando o sistema — que gira conforme o
+ * ponteiro (ou a inclinacao do celular) e recua quando a pagina segue.
  *
  * Renderizado com React Three Fiber sobre o `three`: iluminacao e material de
  * verdade, ao custo de carregar a biblioteca 3D no bundle.
  */
-export function TransferCoreCanvas({ className = '' }: { className?: string }) {
+export function TransferCoreCanvas({
+  className = '',
+  progress,
+  active = true,
+}: TransferCoreCanvasProps) {
   const { t } = useTranslation()
   const shouldReduceMotion = useReducedMotion()
   const still = shouldReduceMotion ?? false
@@ -309,16 +484,19 @@ export function TransferCoreCanvas({ className = '' }: { className?: string }) {
         className="h-full w-full"
         camera={{ position: [0, 0, 7], fov: 50 }}
         dpr={[1, 2]}
-        frameloop={still ? 'demand' : 'always'}
+        frameloop={still || !active ? 'demand' : 'always'}
         gl={{ antialias: true, alpha: true }}
+        // Peso global do mapa de ambiente: a sala e branca e, em cheio, o
+        // reflexo de Fresnel nas curvas dos cilindros lava o azul ate um pastel.
+        scene={{ environmentIntensity: SCENE_ENV_INTENSITY }}
       >
-        <ambientLight intensity={0.5} />
-        {/* Luz + contra-luz: sem elas o cubo vira uma silhueta chapada. */}
-        <directionalLight position={[5, 5, 5]} intensity={1} />
-        <directionalLight position={[-5, -5, -2]} intensity={1} />
-        <pointLight position={[0, 0, 2]} intensity={0.5} />
+        <RoomLighting />
+        <ambientLight intensity={0.25} />
+        {/* Luz + contra-luz: desenham o volume das barras sobre o ambiente. */}
+        <directionalLight position={[5, 5, 5]} intensity={0.9} />
+        <directionalLight position={[-5, -5, -2]} intensity={0.6} />
 
-        <HollowCube still={still} pointer={pointer} orientation={orientation} />
+        <HollowCube still={still} pointer={pointer} orientation={orientation} progress={progress} />
       </Canvas>
 
       {permissionPrompt ? (

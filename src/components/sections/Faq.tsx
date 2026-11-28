@@ -11,6 +11,7 @@ const FAQ_IDS = [
   'offline',
   'erp',
   'compatibility',
+  'operator',
   'security',
   'requirements',
   'data',
@@ -20,7 +21,7 @@ const FAQ_IDS = [
 type FaqId = (typeof FAQ_IDS)[number]
 
 /**
- * Secao 05 — duvidas antes do download.
+ * Secao 06 — perguntas sobre a ideia, incluindo os limites dela.
  *
  * Acordeao de item unico, aberto inicialmente na primeira pergunta. O painel e
  * montado/desmontado de verdade (e nao apenas escondido), para que a resposta
@@ -40,7 +41,7 @@ export function Faq() {
   }
 
   return (
-    <Section id="faq" number="05" eyebrow={t('faq.eyebrow')} title={t('faq.title')}>
+    <Section id="faq" number="06" eyebrow={t('faq.eyebrow')} title={t('faq.title')}>
       <Reveal>
         <ul className="border-t border-ink-200/80">
           {FAQ_IDS.map((id, index) => {
@@ -99,7 +100,7 @@ export function Faq() {
                     transition={{ duration: 0.28, ease: [0.22, 0.61, 0.36, 1] }}
                     className="overflow-hidden"
                   >
-                    <p className="max-w-3xl pb-7 text-justify text-sm leading-relaxed text-ink-600 sm:pl-12 sm:text-base">
+                    <p className="max-w-3xl pb-7 text-pretty text-sm leading-relaxed text-ink-600 sm:pl-12 sm:text-base">
                       {t(`faq.items.${id}.answer`)}
                     </p>
                   </motion.div>

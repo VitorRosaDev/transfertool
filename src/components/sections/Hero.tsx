@@ -1,6 +1,12 @@
-import { lazy, Suspense } from 'react'
+import { lazy, Suspense, useState } from 'react'
 
-import { motion, useReducedMotion, useScroll, useTransform } from 'framer-motion'
+import {
+  motion,
+  useMotionValueEvent,
+  useReducedMotion,
+  useScroll,
+  useTransform,
+} from 'framer-motion'
 import { useTranslation } from 'react-i18next'
 
 import { sectionChrome, sectionIndex, sectionTone } from '../../config/sections'
@@ -22,7 +28,7 @@ const TransferCoreCanvas = lazy(() =>
 )
 
 /**
- * Hero: a promessa em uma frase e o nucleo visual da transferencia.
+ * Hero: a ideia em uma frase e o nucleo visual da transferencia.
  *
  * A folha e presa pelo `Stack` (o hero fica parado e a proxima folha sobe por
  * cima). O recuo do texto acompanha esse movimento: o progresso vem do scroll da
@@ -51,6 +57,12 @@ export function Hero() {
 
     return Math.min(1, Math.max(0, covered / viewport))
   })
+
+  // Hero coberto por inteiro: o cubo para de desenhar. A folha continua presa
+  // atras das outras (sticky), entao sem isso o laco de animacao rodaria a
+  // pagina toda sem ninguem ver.
+  const [heroCovered, setHeroCovered] = useState(false)
+  useMotionValueEvent(copyProgress, 'change', (value) => setHeroCovered(value >= 0.999))
 
   const copyY = useTransform(copyProgress, [0, 1], [0, shouldReduceMotion ? 0 : -60])
   const copyOpacity = useTransform(copyProgress, [0, 0.72], [1, shouldReduceMotion ? 1 : 0])
@@ -128,15 +140,15 @@ export function Hero() {
               </span>
             </h1>
 
-            <p className="order-3 mx-auto mt-7 max-w-xl text-justify text-base leading-relaxed text-white/70 sm:text-lg lg:mx-0 lg:text-left">
+            <p className="order-3 mx-auto mt-7 max-w-xl text-pretty text-base leading-relaxed text-white/70 sm:text-lg lg:mx-0 lg:text-left">
               {t('hero.subtitle')}
             </p>
 
             <div className="order-4 mt-9 flex flex-wrap items-center justify-center gap-3 lg:justify-start">
               <a
-                href="#downloads"
+                href="#overview"
                 className={buttonClass('primary', 'lg')}
-                onClick={() => trackEvent('cta_click', { location: 'hero', target: 'downloads' })}
+                onClick={() => trackEvent('cta_click', { location: 'hero', target: 'overview' })}
               >
                 {t('hero.ctaPrimary')}
               </a>
@@ -156,7 +168,7 @@ export function Hero() {
                 aria-hidden="true"
                 className="h-1.5 w-1.5 shrink-0 rounded-full bg-brand-400 animate-pulse-soft"
               />
-              {t('hero.offlineNote')}
+              {t('hero.contextNote')}
             </p>
           </motion.div>
 
@@ -164,8 +176,18 @@ export function Hero() {
             <div className="relative h-60 w-full sm:h-90 lg:h-100">
               {/* A caixa ja reserva a altura do cubo: o fallback vazio nao
                   desloca nada enquanto o chunk do 3D carrega. */}
+              {/* Sombra de contato: um gradiente em CSS, sem custo de GPU, que
+                  assenta o cubo no palco em vez de deixa-lo solto no vazio. */}
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-x-[18%] bottom-[2%] h-10 rounded-[50%] bg-[radial-gradient(closest-side,rgb(59_118_246/0.35),transparent)] blur-md"
+              />
               <Suspense fallback={null}>
-                <TransferCoreCanvas className="absolute inset-0 h-full w-full" />
+                <TransferCoreCanvas
+                  className="absolute inset-0 h-full w-full"
+                  progress={copyProgress}
+                  active={!heroCovered}
+                />
               </Suspense>
             </div>
 

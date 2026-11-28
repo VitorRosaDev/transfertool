@@ -17,13 +17,15 @@ describe('Faq', () => {
     const user = userEvent.setup()
     render(<Faq />)
 
-    const trigger = screen.getByRole('button', { name: /substitui o ERP/i })
+    const trigger = screen.getByRole('button', { name: /substitui o sistema da prefeitura/i })
     expect(trigger).toHaveAttribute('aria-expanded', 'false')
 
     await user.click(trigger)
 
     expect(trigger).toHaveAttribute('aria-expanded', 'true')
-    expect(await screen.findByText(/o ERP continua sendo a fonte oficial/i)).toBeInTheDocument()
+    expect(
+      await screen.findByText(/O Atende.net continua sendo o registro oficial/i),
+    ).toBeInTheDocument()
   })
 
   it('fecha o item quando ele e clicado novamente', async () => {

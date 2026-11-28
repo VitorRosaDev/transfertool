@@ -24,10 +24,10 @@ const SHEETS: Record<SectionId, () => ReactElement> = {
   inicio: Hero,
   overview: Overview,
   howItWorks: HowItWorks,
-  downloads: Downloads,
-  privacy: Privacy,
-  faq: Faq,
   research: Research,
+  privacy: Privacy,
+  downloads: Downloads,
+  faq: Faq,
 }
 
 export default function App() {
