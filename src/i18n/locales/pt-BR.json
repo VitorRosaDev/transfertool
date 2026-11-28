@@ -1,6 +1,6 @@
 {
   "meta": {
-    "title": "TransferTool — automação de um sistema legado sem alterá-lo",
+    "title": "TransferTool — RPA e app offline para o almoxarifado",
     "description": "Projeto de pesquisa: um aplicativo offline-first e um robô de RPA que lançam no Atende.net as transferências do almoxarifado da Educação de Alvorada/RS, sem alterar o sistema."
   },
   "common": {

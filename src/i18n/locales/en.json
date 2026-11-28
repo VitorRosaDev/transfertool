@@ -1,6 +1,6 @@
 {
   "meta": {
-    "title": "TransferTool — automating a legacy system without changing it",
+    "title": "TransferTool — RPA and offline app for the warehouse",
     "description": "Research project: an offline-first app and an RPA robot that enter the transfers of the Alvorada (Brazil) education warehouse into Atende.net, without changing the system."
   },
   "common": {
