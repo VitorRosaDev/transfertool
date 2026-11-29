@@ -3,7 +3,7 @@ import userEvent from '@testing-library/user-event'
 import { describe, expect, it } from 'vitest'
 
 import { DownloadCard, type DownloadCardCopy } from '../components/sections/DownloadCard'
-import type { DownloadArtifact } from '../config/downloads'
+import { downloadArtifacts, type DownloadArtifact } from '../config/downloads'
 
 const artifact: DownloadArtifact = {
   id: 'mobile',
@@ -52,6 +52,28 @@ describe('DownloadCard', () => {
     expect(link).not.toHaveAttribute('target')
 
     await user.click(link)
+  })
+
+  it('identifica o estudo de caso e mostra o SHA-256 do arquivo publicado', () => {
+    const sha256 = 'a'.repeat(64)
+    render(<DownloadCard artifact={{ ...artifact, available: true, sha256 }} copy={copy} />)
+
+    expect(screen.getByText('Estudo de caso configurado para Alvorada/RS')).toBeInTheDocument()
+    expect(screen.getByText(sha256)).toBeInTheDocument()
+  })
+
+  it('nao mostra hash de arquivo que ainda nao esta disponivel', () => {
+    const sha256 = 'a'.repeat(64)
+    render(<DownloadCard artifact={{ ...artifact, sha256 }} copy={copy} />)
+
+    expect(screen.queryByText(sha256)).not.toBeInTheDocument()
+  })
+
+  it('publica um SHA-256 valido e distinto para cada binario', () => {
+    const hashes = downloadArtifacts.map((release) => release.sha256)
+
+    for (const hash of hashes) expect(hash).toMatch(/^[0-9a-f]{64}$/)
+    expect(new Set(hashes).size).toBe(downloadArtifacts.length)
   })
 
   it('exibe o QR Code do APK apenas quando solicitado', () => {

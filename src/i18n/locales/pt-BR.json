@@ -6,7 +6,6 @@
   "common": {
     "brand": "TransferTool",
     "skipToContent": "Ir para o conteúdo principal",
-    "download": "Baixar",
     "comingSoon": "Em preparação",
     "version": "Versão",
     "size": "Tamanho",
@@ -126,7 +125,8 @@
   "downloads": {
     "eyebrow": "Código e versões",
     "title": "Feito para um almoxarifado. Aberto para estudo.",
-    "subtitle": "Os binários da versão 1.2.0 estão no repositório público de releases. O aplicativo vem com o cadastro de depósitos e escolas de Alvorada, e o robô segue as telas do Atende.net: usar em outro lugar exige adaptar os dois.",
+    "subtitle": "São os binários da versão 1.2.0 usados no estudo de caso. O aplicativo vem com o cadastro de depósitos e escolas de Alvorada, e o robô segue as telas do Atende.net: usar em outro lugar exige adaptar os dois.",
+    "caseStudyTag": "Estudo de caso configurado para Alvorada/RS",
     "versionLabel": "Versão {{version}}",
     "platform": "Plataforma",
     "fileLabel": "Arquivo",
@@ -136,7 +136,7 @@
     "comingSoonHint": "O botão é liberado assim que o artefato for publicado no repositório de releases.",
     "allReleases": "Ver todas as releases no GitHub",
     "scanQr": "Aponte a câmera do Android para abrir o download direto no aparelho.",
-    "integrity": "As versões são publicadas no repositório de releases do GitHub. O instalador do Windows não tem assinatura de código, por isso o sistema pode exibir o aviso de aplicativo baixado da internet.",
+    "integrity": "As versões são publicadas no repositório de releases do GitHub. Para conferir o arquivo baixado, compare o SHA-256: no PowerShell, o comando Get-FileHash seguido do nome do arquivo mostra o valor (maiúsculas e minúsculas não importam). O instalador do Windows não tem assinatura de código, por isso o sistema pode exibir o aviso de aplicativo baixado da internet.",
     "desktop": {
       "name": "TransferTool RPA",
       "platformValue": "Windows 10/11 (x64)",

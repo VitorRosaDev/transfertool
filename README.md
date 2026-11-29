@@ -65,7 +65,7 @@ Copie `.env.example` para `.env.local` (não versionado) e preencha. Todas são 
 Os botões vêm **ativos por padrão** desde 28/11/2026, porque a `v1.2.0` está publicada no repositório público de releases. Para uma versão nova:
 
 1. Publique os binários no repositório **público** de releases (ver `ECOSYSTEM_CONTEXT.md`).
-2. Atualize nome, versão, tamanho e URL de cada artefato em `src/config/downloads.ts`.
+2. Atualize nome, versão, tamanho, URL e **SHA-256** de cada artefato em `src/config/downloads.ts`. O hash vem do GitHub: `gh api repos/VitorRosaDev/TransferToolReleases/releases/tags/vX.Y.Z --jq '.assets[] | .name, .digest'`. Se a URL for trocada por variável de ambiente, o card deixa de mostrar o hash, que pertence a um arquivo específico.
 3. Se a versão for anunciada antes de os arquivos subirem, defina `VITE_RELEASES_READY=false` no build: os cards voltam a "Em preparação" até o upload.
 
 ## Estrutura
@@ -103,7 +103,7 @@ src/
 │   ├── useSectionTheme.ts           # tom da folha que atravessa o cabeçalho
 │   └── sheetTone.ts                 # contexto de tom + superfícies das folhas
 ├── styles/index.css                 # tokens @theme, tons das folhas, base
-└── test/                            # setup + 16 arquivos de teste (99 casos)
+└── test/                            # setup + 16 arquivos de teste (102 casos)
 public/img/LOGO.png                  # favicon / imagem de compartilhamento
 index.html                           # meta tags, OG, JSON-LD, <html lang>
 ```
@@ -237,4 +237,4 @@ attachment`, então o download acontece **na mesma aba**, sem sair do site nem a
 npm test
 ```
 
-99 casos cobrindo: `analytics` (consentimento, injeção do script, filtragem de eventos), `LanguageToggle` (troca, persistência, `<html lang>`), `CookieBanner` (estados, recusa, reabertura), `DownloadCard` (estado "em preparação", link liberado, QR Code), `TransferCoreCanvas` (ponteiro, giroscópio, permissão, limpeza de listeners, giro pelo scroll, pausa com o hero coberto e repouso sem flutuação no movimento reduzido), `Faq` (acordeão acessível), `Navbar`, `Footer`, `sections` (ordem, alternância de tons, paridade i18n), `Research` (questão de pesquisa, título final, artigo "em avaliação" sem link), `stepScroll` (fases, quinas e monotonicidade do trilho), `DeviceFrame` (razão de cada aparelho e chrome oculto dos leitores de tela) e `StepCarousel` (painéis, ordem de composição, movimento reduzido e o download adiado dos vídeos).
+102 casos cobrindo: `analytics` (consentimento, injeção do script, filtragem de eventos), `LanguageToggle` (troca, persistência, `<html lang>`), `CookieBanner` (estados, recusa, reabertura), `DownloadCard` (estado "em preparação", link liberado, aviso de estudo de caso, SHA-256, QR Code), `TransferCoreCanvas` (ponteiro, giroscópio, permissão, limpeza de listeners, giro pelo scroll, pausa com o hero coberto e repouso sem flutuação no movimento reduzido), `Faq` (acordeão acessível), `Navbar`, `Footer`, `sections` (ordem, alternância de tons, paridade i18n), `Research` (questão de pesquisa, título final, artigo "em avaliação" sem link), `stepScroll` (fases, quinas e monotonicidade do trilho), `DeviceFrame` (razão de cada aparelho e chrome oculto dos leitores de tela) e `StepCarousel` (painéis, ordem de composição, movimento reduzido e o download adiado dos vídeos).

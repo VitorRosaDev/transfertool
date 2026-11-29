@@ -48,16 +48,18 @@ export function DownloadCard({ artifact, copy, showQrCode = false, qrValue }: Do
           </p>
         </div>
 
-        <span
-          className={`mono-label shrink-0 rounded-md border px-2.5 py-1.5 ${
-            artifact.available
-              ? 'border-brand-200 bg-brand-50 text-brand-700'
-              : 'border-ink-200 bg-ink-100 text-ink-600'
-          }`}
-        >
-          {artifact.available ? t('common.download') : t('common.comingSoon')}
-        </span>
+        {artifact.available ? null : (
+          <span className="mono-label shrink-0 rounded-md border border-ink-200 bg-ink-100 px-2.5 py-1.5 text-ink-600">
+            {t('common.comingSoon')}
+          </span>
+        )}
       </div>
+
+      {/* Dito no proprio card: quem chega pelo QR ou rola direto ate aqui
+          precisa saber que o binario nao e um produto generico. */}
+      <p className="mono-label mt-4 self-start rounded-md border border-brand-200 bg-brand-50 px-2.5 py-1.5 text-brand-700">
+        {t('downloads.caseStudyTag')}
+      </p>
 
       <dl className="mt-6 grid gap-x-6 gap-y-4 border-t border-ink-200/70 pt-5">
         <div>
@@ -74,6 +76,16 @@ export function DownloadCard({ artifact, copy, showQrCode = false, qrValue }: Do
           <dt className="mono-label text-ink-500">{t('common.size')}</dt>
           <dd className="mt-1.5 font-mono text-xs text-ink-700">{artifact.size}</dd>
         </div>
+
+        {artifact.available && artifact.sha256 ? (
+          <div>
+            <dt className="mono-label text-ink-500">SHA-256</dt>
+            {/* `select-all`: um clique seleciona o hash inteiro para copiar. */}
+            <dd className="mt-1.5 font-mono text-xs leading-relaxed break-all text-ink-700 select-all">
+              {artifact.sha256}
+            </dd>
+          </div>
+        ) : null}
       </dl>
 
       <div className="mt-6">

@@ -6,7 +6,6 @@
   "common": {
     "brand": "TransferTool",
     "skipToContent": "Skip to main content",
-    "download": "Download",
     "comingSoon": "In preparation",
     "version": "Version",
     "size": "Size",
@@ -126,7 +125,8 @@
   "downloads": {
     "eyebrow": "Code and versions",
     "title": "Built for one warehouse. Open for study.",
-    "subtitle": "The 1.2.0 binaries are in the public releases repository. The app ships with the depots and schools of Alvorada, and the robot follows the Atende.net screens: using it elsewhere means adapting both.",
+    "subtitle": "These are the 1.2.0 binaries used in the case study. The app ships with the depots and schools of Alvorada, and the robot follows the Atende.net screens: using it elsewhere means adapting both.",
+    "caseStudyTag": "Case study configured for Alvorada, Brazil",
     "versionLabel": "Version {{version}}",
     "platform": "Platform",
     "fileLabel": "File",
@@ -136,7 +136,7 @@
     "comingSoonHint": "The button unlocks as soon as the artifact is published to the release repository.",
     "allReleases": "See all releases on GitHub",
     "scanQr": "Point an Android camera at the code to open the download right on the phone.",
-    "integrity": "Versions are published in the GitHub releases repository. The Windows installer has no code signature, so the system may show the warning for apps downloaded from the internet.",
+    "integrity": "Versions are published in the GitHub releases repository. To check a downloaded file, compare its SHA-256: in PowerShell, Get-FileHash followed by the file name prints the value (letter case does not matter). The Windows installer has no code signature, so the system may show the warning for apps downloaded from the internet.",
     "desktop": {
       "name": "TransferTool RPA",
       "platformValue": "Windows 10/11 (x64)",
